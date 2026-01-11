@@ -361,7 +361,7 @@ font-family: "SF Pro DIsplay";
 .text-cover {
     position: absolute;
     bottom: 0;
-    width: 62%;
+    width: 100%;
     padding: 20px;
     color: white;
     z-index: 2;

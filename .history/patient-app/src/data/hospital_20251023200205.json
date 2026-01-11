@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "name": "City General Hospital",
+    "location": "Chennai",
+    "image":"",
+    "beds": 250,
+    "rating": 4.3,
+    "distance": 1.2
+  },
+  {
+    "id": 2,
+    "name": "Green Valley Clinic",
+    "location": "Chennai",
+    "image":"",
+    "beds": 120,
+    "rating": 4.1,
+    "distance": 1
+  },
+  {
+    "id": 3,
+    "name": "Sunrise Health Center",
+    "location": "Chennai",
+    "image":"",
+    "beds": 180,
+    "rating": 4.5,
+    "distance": 2.5
+  }
+]

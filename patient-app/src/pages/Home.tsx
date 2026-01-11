@@ -1,20 +1,47 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel"
-import { FastForward, Trophy } from "lucide-react"
 import { FaArrowRight } from "react-icons/fa6";
-import { Ri24HoursLine } from "react-icons/ri";
 import { Search } from "lucide-react"
 import { IoHome, IoDocumentText } from "react-icons/io5";
 import Autoplay from "embla-carousel-autoplay"
+import hospitalData from "../data/hospital.json";
+import doctorData from "../data/doctor.json";
+import type{ Doctor } from "../types/Doctor";
+import type { Hospital } from "../types/Hospital";
+import { Spinner } from "@/components/ui/spinner"
 import { FaUser, FaHospital } from "react-icons/fa";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
-import { Badge } from "@/components/ui/badge"
+import { InputGroup,InputGroupAddon,InputGroupInput } from "@/components/ui/input-group"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { useNavigate } from "react-router-dom";
 const Home: React.FC = () => {
+
+  const doctors: Doctor[] = doctorData;
+
+  const hospitals: Hospital[] = hospitalData;
+  
+  const navigate = useNavigate();
+
+  const handleCardClick = (id: number) => {
+    navigate(`/hospital/${id}`);
+  };
+
+
+
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      // Redirect after 5 seconds
+      const timer = setTimeout(() => {
+        navigate("/AmbulanceBooking");
+      }, 5000);
+
+      // Cleanup if dialog is closed before timeout
+      return () => clearTimeout(timer);
+    }
+  }, [open, navigate]);
 
 
    const plugin = React.useRef(
@@ -48,7 +75,7 @@ const Home: React.FC = () => {
             <div className="flex-col bg-white w-full h-30 rounded-md p-3 mb-5">
                     <h2 className="font-bold text-md mb-1">Stay Healthy with AI</h2>
                     <h2 className="text-sky-950/40 text-sm mb-1 w-50">Get Personalized health suggestions</h2>
-                    <a href="" className="text-sky-400 decoration-sky-400 font-medium text-sm flex items-center" >View Suggestion &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<FaArrowRight /></a>
+                    <a href="/AiAssistant" className="text-sky-400 decoration-sky-400 font-medium text-sm flex items-center" >View Suggestion &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<FaArrowRight /></a>
                     <img className="w-30 relative -mt-25 mx-45" src="https://www.shutterstock.com/image-vector/patient-office-doctor-consultation-man-600nw-2462345779.jpg"></img>
             </div>
       </div>
@@ -93,81 +120,44 @@ const Home: React.FC = () => {
 
           <h3  className="home-text-title-2">Hospitals Near You</h3>
           <div className="spacer-2"></div>
-                <Carousel
-                  plugins={[plugin.current]}
-                  className="w-full"
-                  onMouseEnter={plugin.current.stop}
-                  onMouseLeave={plugin.current.reset}
-                >
-               <CarouselContent>
-                <CarouselItem className="basis-2/3">  
-                <div className="hosp-cover-div">
-                <img className="hosp-img" src="https://mgmhealthcare.in/emergencynamgm/images/about-us.jpg" alt="" />
-                            <Badge
-                              variant="secondary"
-                              className="bg-amber-400 text-white dark:bg-amber-600 nrby-hosp-badges"
-                            >
-                              <Trophy />
-                              Best Choice
-                            </Badge>
-                          
-                          <div className="text-cover">
-                                <h4 className="hosp-cover-name">MGM Hospital</h4>
-                                <div className="flex items-center -mt-5">
-                                    <h4 className="hosp-cover-loc-name opacity-70">Chennai</h4>
-                                    <h5 className="font-thin text-xs text-white opacity-100 mt-1"> Beds avl:12</h5>
-                                </div>
-                                <div className="text-blur"></div>
-                              </div>
+      <Carousel
+      plugins={[plugin.current]}
+      className="w-full"
+      onMouseEnter={plugin.current.stop}
+      onMouseLeave={plugin.current.reset}
+    >
+      <CarouselContent>
+        {hospitals.map((hospital) => (
+          <CarouselItem key={hospital.id} className="basis-2/3">
+            <div
+              onClick={() => handleCardClick(hospital.id)}
+              className="hosp-cover-div relative cursor-pointer transition-all hover:scale-[1.01]"
+            >
+              <img
+                className="hosp-img w-full h-64 object-cover rounded-lg"
+                src={hospital.image}
+                alt={hospital.name}
+              />
 
-                          </div>
-                    </CarouselItem>
-                      <CarouselItem  className="basis-2/3">
-                            <div className="hosp-cover-div">
-                              <img className="hosp-img" src="https://mgmhealthcare.in/emergencynamgm/images/about-us.jpg" alt="" />
-                              <Badge
-                              variant="secondary"
-                              className="bg-green-400 text-white dark:bg-green-500 nrby-hosp-badges"
-                            >
-                              <FastForward />
-                              Nearby
-                            </Badge>
-                              <div className="text-cover">
-                                <h4 className="hosp-cover-name">Apollo Hospital</h4>
-                                <div className="flex items-center -mt-5">
-                                    <h4 className="hosp-cover-loc-name opacity-70">Chennai</h4>
-                                    <h5 className="font-thin text-xs text-white opacity-100 mt-1"> Beds avl: 15</h5>
-                                </div>
-                                <div className="text-blur"></div>
-                              </div>
 
-                          </div>
-                      </CarouselItem>
-                      <CarouselItem  className="basis-2/3">
-                            <div className="hosp-cover-div">
-                              <img className="hosp-img" src="https://mgmhealthcare.in/emergencynamgm/images/about-us.jpg" alt="" />
-                              <Badge
-                              variant="secondary"
-                              className="bg-blue-500 text-white dark:bg-blue-600 nrby-hosp-badges"
-                            >
-                              <Ri24HoursLine />
-                              24/7
-                            </Badge>
-                              <div className="text-cover">
-                                <h4 className="hosp-cover-name">GEM Hospital</h4>
-                                <div className="flex items-center -mt-5">
-                                    <h4 className="hosp-cover-loc-name opacity-70">Chennai</h4>
-                                    <h5 className="font-thin text-xs text-white opacity-100 mt-1"> Beds avl: 6</h5>
-                                </div>
-                                <div className="text-blur"></div>
-                              </div>
+              {/* Text overlay */}
+              <div className="text-cover">
+                <h4 className="hosp-cover-name">
+                  {hospital.name}
+                </h4>
+                <div className="flex items-center -mt-5">
+                  <p className="hosp-cover-loc-name opacity-70">{hospital.location}</p>
+                  <p className="font-thin text-xs text-white opacity-100 mt-1">Beds: {hospital.beds}</p>
+                </div>
+                <div className="text-blur"></div>
+              </div>
+            </div>
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+    </Carousel>
 
-                          </div>
-                      </CarouselItem>
-                    </CarouselContent>
-                  </Carousel>
-
-                  <h3  className="home-text-title-2">Suggested Doctors</h3>
+          <h3  className="home-text-title-2">Suggested Doctors</h3>
           <div className="spacer-2"></div>
                 <Carousel
                   plugins={[plugin3.current]}
@@ -176,51 +166,55 @@ const Home: React.FC = () => {
                   onMouseLeave={plugin3.current.reset}
                 >
                <CarouselContent>
+                 {doctors.map((doctor) => (
                 <CarouselItem className="basis-1/3 mx-3">  
                           <div className="flex flex-col justify-center items-center w-full">
-                            <div className="w-25 h-25 bg-sky-800 rounded-full bg-[url('https://www.shutterstock.com/image-vector/male-doctor-smiling-selfconfidence-flat-600nw-2281709217.jpg')] bg-cover bg-center">
+                            <div className="w-25 h-25 bg-sky-800 rounded-full  bg-cover bg-center">
+                              <img className="rounded-full" src={doctor.image}/>
                             </div>
-                            <h3 className="font-bold text-md text-black w-max">Dr.Ethan Carter</h3>
-                            <h3 className="font-thin text-sm text-black/40 -mt-1">Cardiology</h3>
+                            <h3 className="font-bold text-md text-black w-max">{doctor.name}</h3>
+                            <h3 className="font-thin text-sm items-center justify-center text-center text-black/40 -mt-1">{doctor.specialization}</h3>
                           </div>
                     </CarouselItem>
-                      <CarouselItem  className="basis-1/3 mx-3">
-                              <div className="flex flex-col justify-center items-center w-full">
-                            <div className="w-25 h-25 bg-sky-800 rounded-full bg-[url('https://www.shutterstock.com/image-vector/male-doctor-smiling-selfconfidence-flat-600nw-2281709217.jpg')] bg-cover bg-center">
-                            </div>
-                            <h3 className="font-bold text-md text-black w-max">Dr.Ethan Carter</h3>
-                            <h3 className="font-thin text-sm text-black/40 -mt-1">Cardiology</h3>
-                          </div>
-                      </CarouselItem>
-                      <CarouselItem  className="basis-1/3 mx-3">
-                            <div className="flex flex-col justify-center items-center w-full">
-                            <div className="w-25 h-25 bg-sky-800 rounded-full bg-[url('https://www.shutterstock.com/image-vector/male-doctor-smiling-selfconfidence-flat-600nw-2281709217.jpg')] bg-cover bg-center">
-                            </div>
-                            <h3 className="font-bold text-md text-black w-max">Dr.Ethan Carter</h3>
-                            <h3 className="font-thin text-sm text-black/40 -mt-1">Cardiology</h3>
-                          </div>
-                      </CarouselItem>
-                       <CarouselItem  className="basis-1/3 mx-3">
-                            <div className="flex flex-col justify-center items-center w-full">
-                            <div className="w-25 h-25 bg-sky-800 rounded-full bg-[url('https://www.shutterstock.com/image-vector/male-doctor-smiling-selfconfidence-flat-600nw-2281709217.jpg')] bg-cover bg-center">
-                            </div>
-                            <h3 className="font-bold text-md text-black w-max">Dr.Ethan Carter</h3>
-                            <h3 className="font-thin text-sm text-black/40 -mt-1">Cardiology</h3>
-                          </div>
-                      </CarouselItem>
-                       <CarouselItem  className="basis-1/3 mx-3">
-                           <div className="flex flex-col justify-center items-center w-full">
-                            <div className="w-25 h-25 bg-sky-800 rounded-full bg-[url('https://www.shutterstock.com/image-vector/male-doctor-smiling-selfconfidence-flat-600nw-2281709217.jpg')] bg-cover bg-center">
-                            </div>
-                            <h3 className="font-bold text-md text-black w-max">Dr.Ethan Carter</h3>
-                            <h3 className="font-thin text-sm text-black/40 -mt-1">Cardiology</h3>
-                          </div>
-                      </CarouselItem>
+                 ))}
                     </CarouselContent>
                   </Carousel>
 
+                <Dialog open={open} onOpenChange={setOpen}>
+                      <DialogTrigger asChild>
+                        <button className="bg-sky-500 shadow-lg shadow-blue-500/50 p-2 w-full mt-5 rounded-md text-white font-bold">
+                          Book Emergency Ambulance
+                        </button>
+                      </DialogTrigger>
 
-                  <button className="bg-sky-500 shadow-lg shadow-blue-500/50 p-2 w-full mt-5 rounded-md text-white font-bold ">Book Emergency Ambulance</button>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>
+                            <h3 className="text-red-600 text-2xl text-center">
+                              Emergency Ambulance Booking
+                            </h3>
+                          </DialogTitle>
+
+                          <div className="flex justify-center mt-3">
+                            <Spinner />
+                          </div>
+
+                          <DialogDescription className="text-center mt-2">
+                            Processing your request...  
+                            <br />Please wait while we process your request.  
+                            <br /><span className="text-gray-500 text-sm">(Redirecting in 5 seconds)</span>
+                          </DialogDescription>
+                        </DialogHeader>
+
+                        <DialogFooter className="flex justify-center items-center">
+                          <DialogClose asChild>
+                            <Button variant="outline" className="w-max">
+                              Cancel
+                            </Button>
+                          </DialogClose>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
 
 
                   <div className="spacer-2"></div>
